@@ -1,0 +1,153 @@
+import java.io.*;
+import java.util.*;
+
+class Train implements Serializable {
+    int trainNo;
+    String trainName;
+    String source;
+    String destination;
+    int seatsAvailable;
+    double ticketPrice;
+
+    public Train(int trainNo, String trainName, String source, String destination, int seatsAvailable, double ticketPrice) {
+        this.trainNo = trainNo;
+        this.trainName = trainName;
+        this.source = source;
+        this.destination = destination;
+        this.seatsAvailable = seatsAvailable;
+        this.ticketPrice = ticketPrice;
+    }
+
+    public void displayInfo() {
+        System.out.printf("%-10d %-15s %-15s %-15s %-10d Rs.%-8.2f\n",
+                trainNo, trainName, source, destination, seatsAvailable, ticketPrice);
+    }
+}
+
+class RailwayManagement {
+    static Scanner sc = new Scanner(System.in);
+    static ArrayList<Train> trains = new ArrayList<>();
+
+    public static void main(String[] args) {
+        loadTrains();
+        int choice;
+        do {
+            System.out.println("\n=== RAILWAY MANAGEMENT SYSTEM ===");
+            System.out.println("1. View Train List");
+            System.out.println("2. Search Train by Number");
+            System.out.println("3. Book Ticket");
+            System.out.println("4. Cancel Ticket");
+            System.out.println("5. Add New Train (Admin)");
+            System.out.println("6. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1 -> viewTrains();
+                case 2 -> searchTrain();
+                case 3 -> bookTicket();
+                case 4 -> cancelTicket();
+                case 5 -> addTrain();
+                case 6 -> saveTrains();
+                default -> System.out.println("Invalid choice! Try again.");
+            }
+        } while (choice != 6);
+    }
+
+    static void viewTrains() {
+        System.out.println("\n--- AVAILABLE TRAINS ---");
+        System.out.printf("%-10s %-15s %-15s %-15s %-10s %-10s\n",
+                "TrainNo", "TrainName", "Source", "Destination", "Seats", "Price");
+        for (Train t : trains)
+            t.displayInfo();
+    }
+
+    static void searchTrain() {
+        System.out.print("Enter Train Number to search: ");
+        int no = sc.nextInt();
+        for (Train t : trains) {
+            if (t.trainNo == no) {
+                t.displayInfo();
+                return;
+            }
+        }
+        System.out.println("Train not found!");
+    }
+
+    static void bookTicket() {
+        System.out.print("Enter Train Number to book: ");
+        int no = sc.nextInt();
+        for (Train t : trains) {
+            if (t.trainNo == no) {
+                System.out.print("Enter number of tickets: ");
+                int count = sc.nextInt();
+                if (count <= t.seatsAvailable) {
+                    double total = count * t.ticketPrice;
+                    t.seatsAvailable -= count;
+                    System.out.println("Booking successful!");
+                    System.out.println("Total amount: Rs." + total);
+                } else {
+                    System.out.println("Not enough seats available!");
+                }
+                return;
+            }
+        }
+        System.out.println("Train not found!");
+    }
+
+    static void cancelTicket() {
+        System.out.print("Enter Train Number to cancel ticket: ");
+        int no = sc.nextInt();
+        for (Train t : trains) {
+            if (t.trainNo == no) {
+                System.out.print("Enter number of tickets to cancel: ");
+                int count = sc.nextInt();
+                t.seatsAvailable += count;
+                System.out.println("Ticket cancellation successful.");
+                return;
+            }
+        }
+        System.out.println("Train not found!");
+    }
+
+    static void addTrain() {
+        System.out.print("Enter Train No: ");
+        int no = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter Train Name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter Source: ");
+        String src = sc.nextLine();
+        System.out.print("Enter Destination: ");
+        String dest = sc.nextLine();
+        System.out.print("Enter Seats Available: ");
+        int seats = sc.nextInt();
+        System.out.print("Enter Ticket Price: ");
+        double price = sc.nextDouble();
+
+        trains.add(new Train(no, name, src, dest, seats, price));
+        System.out.println("New train added successfully!");
+    }
+
+    // Save train data to file
+    static void saveTrains() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("trains.dat"))) {
+            oos.writeObject(trains);
+            System.out.println("Train data saved successfully!");
+        } catch (IOException e) {
+            System.out.println("Error saving data: " + e.getMessage());
+        }
+    }
+
+    // Load train data from file
+    static void loadTrains() {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("trains.dat"))) {
+            trains = (ArrayList<Train>) ois.readObject();
+        } catch (Exception e) {
+            // Default trains if file not found
+            trains.add(new Train(101, "Express A", "Chennai", "Delhi", 120, 950));
+            trains.add(new Train(102, "Superfast B", "Mumbai", "Kolkata", 80, 1250));
+            trains.add(new Train(103, "Local C", "Bangalore", "Hyderabad", 150, 600));
+        }
+    }
+}
